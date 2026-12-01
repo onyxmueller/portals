@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { DPR } from '../view.js';
 import { COLORS } from '../config/settings.js';
+import { sfx, initAudio } from '../audio/sfx.js';
 
 const FONT = 'Rubik, system-ui, -apple-system, sans-serif';
 const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace'; // the ship's manual speaks in this
@@ -51,7 +52,7 @@ export function button(scene, label, onClick, { w, h = 44, depth = 10, kind = 'p
   };
   c.on('pointerdown', () => paint(true));
   c.on('pointerout', () => paint(false));
-  c.on('pointerup', () => { paint(false); onClick(); });
+  c.on('pointerup', () => { paint(false); initAudio(); sfx.tap(); onClick(); });
   c.setOn = (v) => { on = v; paint(false); return c; };
   c.setLabel = (s) => { t.setText(s); return c; };
   paint(false);

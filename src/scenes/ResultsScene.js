@@ -6,7 +6,7 @@ import { view, setupCamera } from '../view.js';
 import { COLORS } from '../config/settings.js';
 import { net, state, send, isCaptain, captainName, leaveCrew } from '../net.js';
 import { text, icon, button, disc } from '../ui/widgets.js';
-import { sfx } from '../audio/sfx.js';
+import { sfx, music } from '../audio/sfx.js';
 import { buzz } from '../native.js';
 import { followPhase, followResize } from './route.js';
 
@@ -42,7 +42,8 @@ export class ResultsScene extends Phaser.Scene {
     // Coral is only for the hull, so it's the losing flash; a win gets green.
     const flash = this.add.rectangle(0, 0, view.W, view.H, won ? COLORS.good : COLORS.bad, 0.4).setOrigin(0).setDepth(15);
     this.tweens.add({ targets: flash, alpha: 0, duration: 700, onComplete: () => flash.destroy() });
-    if (won) sfx.fix(); else sfx.damage();
+    music(null);
+    if (won) sfx.win(); else sfx.lose();
     buzz('MEDIUM');
 
     // The captain can change (if they drop out), so keep the buttons in step with the crew.

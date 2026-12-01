@@ -6,6 +6,7 @@ import { COLORS, CODE_LETTERS, CODE_LENGTH } from '../config/settings.js';
 import { net, state, joinCrew } from '../net.js';
 import { text, button } from '../ui/widgets.js';
 import { followJoin, followResize } from './route.js';
+import { music } from '../audio/sfx.js';
 
 const WHY = {
   nocrew: "No crew has that code. Check it and try again.",
@@ -18,6 +19,7 @@ export class JoinScene extends Phaser.Scene {
 
   create() {
     setupCamera(this);
+    music('dock');
     this.code = '';
     this.busy = false;
     this.heading = text(this, 0, 0, 'Enter the crew code', { size: 20, weight: '700' });

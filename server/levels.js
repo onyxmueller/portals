@@ -4,6 +4,7 @@
 //   story    the briefing before the leg (a few short lines)
 //   tip      one line on what's new this leg
 //   won      shown when the crew finishes the leg
+//   fig      the drawing on the briefing page: a picture from src/ui/icons.js and its caption
 //   goal     faults to fix to finish, for a crew of 2 (each extra crewmate adds GOAL_PER_EXTRA)
 //   kinds    which faults can happen (positions in src/config/parts.js); repeat one to make it commoner
 //   time     how long the crew gets to fix each fault (ms)
@@ -23,6 +24,7 @@ const LEVELS = [
     ],
     tip: 'When something breaks, the part to fix it is in someone else\'s room. Shout for it!',
     won: 'The port is behind you and almost nothing fell off.',
+    fig: { icon: 'wrench', says: 'A part. Someone else needs it.' },
     goal: 8, kinds: [0, 1, 2, 3], time: 20000, gap: 6000,
   },
   {
@@ -33,6 +35,7 @@ const LEVELS = [
     ],
     tip: 'Asteroids punch a hole in every room at once. Keep the patches flying.',
     won: 'Through the belt, with most of the hull and all of the ducks.',
+    fig: { icon: 'patch', says: 'A patch. You will want several.' },
     goal: 12, kinds: [0, 1, 4, 6, 9, 11], time: 18000, gap: 5500,
     burst: { kind: 2, first: 9000, every: 21000 },
   },
@@ -44,6 +47,7 @@ const LEVELS = [
     ],
     tip: 'Flat batteries need the Charger. Throw them to the room that has it, and that crewmate spins a finger round it to crank it full.',
     won: 'The ducks are delivered. The buyer wanted geese. You are paid anyway, mostly.',
+    fig: { icon: 'bolt', says: 'The Charger. Crank included, sadly.' },
     goal: 12, kinds: [1, 1, 0, 5, 7, 12, 16], time: 26000, gap: 6500,
     station: 'charger',
   },
@@ -55,6 +59,7 @@ const LEVELS = [
     ],
     tip: 'Your room is dark. Hold a finger down to light up what is under it, find the parts, and call out what you have.',
     won: 'Out of the fog. Nobody admits to being scared.',
+    fig: { icon: 'bulb', says: 'A light. Shown here working.' },
     goal: 12, kinds: [0, 5, 9, 10, 13], time: 20000, gap: 5500,
     twist: 'fog',
   },
@@ -66,6 +71,7 @@ const LEVELS = [
     ],
     tip: 'Cold patches need the Welder. In the room that has it, hold a finger on the patch and let go when the ring is in the green. Too long and it has to cool down.',
     won: 'The hull is now mostly patches. It is still a hull.',
+    fig: { icon: 'flame', says: 'The Welder. The hot end is the hot end.' },
     goal: 14, kinds: [0, 4, 11, 12, 14], time: 18000, gap: 5500,
     burst: { kind: 2, first: 8000, every: 24000 },
     station: 'welder',
@@ -78,6 +84,7 @@ const LEVELS = [
     ],
     tip: 'Loose geese hop from room to room. Drop each one on the airlock before its ring runs out, or it pecks the hull.',
     won: 'All geese accounted for. Several look pleased with themselves.',
+    fig: { icon: 'goose', says: 'A goose. Do not negotiate.' },
     goal: 14, kinds: [1, 6, 7, 13, 15, 16], time: 18000, gap: 5500,
     geese: { first: 6000, every: 14000, time: 22000, max: 2, peck: 5 },
   },
@@ -89,6 +96,7 @@ const LEVELS = [
     ],
     tip: 'Empty cans need the Pump. In the room that has it, tap the can as fast as you can until it is full. Stop and it drains.',
     won: 'Cool engines, sore fingers.',
+    fig: { icon: 'can', says: 'A can. Empty, as supplied.' },
     goal: 14, kinds: [3, 3, 9, 10, 14, 15], time: 20000, gap: 5000,
     station: 'pump',
   },
@@ -100,6 +108,7 @@ const LEVELS = [
     ],
     tip: 'Every so often the doors move. Look at where each crewmate\'s colour is before you throw.',
     won: 'The geese are delivered. The buyer says they asked for ducks. You have decided to keep the ship anyway.',
+    fig: { icon: 'compass', says: 'Your crewmates. Positions approximate.' },
     goal: 16, kinds: [1, 1, 0, 4, 5, 11, 12, 16], time: 20000, gap: 5000,
     burst: { kind: 2, first: 22000, every: 27000 },
     swap: { first: 12000, every: 18000, warn: 3000 },

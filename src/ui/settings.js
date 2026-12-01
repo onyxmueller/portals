@@ -5,6 +5,7 @@ import { SETTINGS, COLORS } from '../config/settings.js';
 import { net, state, send, isCaptain, leaveCrew } from '../net.js';
 import { text, button } from './widgets.js';
 import { hasAim, setAim } from '../throw/edges.js';
+import { sound, setSound } from '../audio/sfx.js';
 
 const HELP = {
   neighbors: 'Phones in a row or circle. Your left edge leads to the room on your left, your right edge to the room on your right.',
@@ -59,6 +60,15 @@ export function openSettings(scene) {
 
   // ----- right: this phone -----
   column(1);
+  heading('SOUND (THIS PHONE)');
+  // Music is one phone's job by default (the captain's): the same tune from every phone, each
+  // a little out of step, is a mess.
+  const MUSIC = { auto: "Music: captain's", on: 'Music: on', off: 'Music: off' };
+  const sounds = place(button(scene, '', () => { setSound({ sfx: !sound.sfx }); paintSound(); }, { w: half, h: 40 }), -half / 2 - 4);
+  const tunes = place(button(scene, '', () => { setSound({ music: { auto: 'on', on: 'off', off: 'auto' }[sound.music] }); paintSound(); }, { w: half, h: 40 }), half / 2 + 4);
+  const paintSound = () => { sounds.setLabel(sound.sfx ? 'Sounds: on' : 'Sounds: off'); tunes.setLabel(MUSIC[sound.music] || MUSIC.auto); };
+  paintSound();
+  y += 50;
   heading('FEEL (THIS PHONE)');
   const feel = (label, key, step, min, max, show) => {
     const nudge = (d) => { SETTINGS[key] = Math.round(Math.max(min, Math.min(max, SETTINGS[key] + d)) * 10) / 10; paint(); };

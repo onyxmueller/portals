@@ -147,6 +147,7 @@ installs the server's packages.
 | `src/throw/edges.js` | Which crewmate each stretch of screen edge leads to, including where you pointed |
 | `src/scenes/` | The screens: title, home (start or join a crew), join (type a code), lobby (docked), story (briefing before a leg), game (flying), results (leg finished or ship lost) |
 | `src/ui/` | Buttons, sharp text, the Settings panel and the Invite panel (crew code and QR) |
+| `src/audio/sfx.js` | Every sound effect and the music, made in code (no audio files) |
 | `src/ui/icons.js` | Every picture in the game (parts and rooms), drawn as simple shapes |
 | `src/net.js` | The connection to the game server |
 | `src/audio/sfx.js` | Sound effects, made in code (still placeholder blips) |

@@ -4,8 +4,8 @@ import Phaser from 'phaser';
 import { view, setupCamera } from '../view.js';
 import { COLORS } from '../config/settings.js';
 import { net, state, send, isCaptain, captainName } from '../net.js';
-import { text, button } from '../ui/widgets.js';
-import { initAudio } from '../audio/sfx.js';
+import { text, icon, button } from '../ui/widgets.js';
+import { initAudio, music } from '../audio/sfx.js';
 import { followPhase, followResize } from './route.js';
 
 const GRID = 26; // the manual is printed on squared paper
@@ -15,6 +15,7 @@ export class StoryScene extends Phaser.Scene {
 
   create() {
     setupCamera(this);
+    music('dock');
     const lv = state.game.level;
     this.paper = this.add.graphics();
     this.manual = text(this, 0, 0, "SHIP'S MANUAL", { size: 11, mono: true, color: COLORS.dim, spacing: 1 }).setOrigin(0, 0.5);
@@ -23,6 +24,9 @@ export class StoryScene extends Phaser.Scene {
     this.story = text(this, 0, 0, lv.story.join('\n\n'), { size: 14, mono: true, align: 'left' }).setOrigin(0, 0).setLineSpacing(6);
     this.newLabel = text(this, 0, 0, 'NEW THIS LEG', { size: 11, mono: true, weight: '700', color: COLORS.warnCss, spacing: 1 }).setOrigin(0, 0);
     this.tip = text(this, 0, 0, lv.tip, { size: 13, mono: true, align: 'left' }).setOrigin(0, 0).setLineSpacing(5);
+    // A drawing from the manual, labelled as a figure, with a dry caption.
+    this.fig = lv.fig ? icon(this, 0, 0, lv.fig.icon, 56, COLORS.cream) : null;
+    this.figText = text(this, 0, 0, lv.fig ? `FIG. ${lv.n + 1}\n${lv.fig.says}` : '', { size: 11, mono: true, color: COLORS.dim, align: 'left' }).setOrigin(0, 0.5).setLineSpacing(4);
     this.go = button(this, 'GO!', () => send({ t: 'go' }), { w: 170, h: 50, kind: 'primary' });
     this.dock = button(this, 'Back to dock', () => send({ t: 'end' }), { w: 150, h: 42, kind: 'outline' });
     this.waiting = text(this, 0, 0, '', { size: 13, mono: true, color: COLORS.dim });
@@ -63,6 +67,11 @@ export class StoryScene extends Phaser.Scene {
     this.tip.setPosition(rx + 14, top + 32);
 
     const by = H - safeBottom - 54;
+    // The figure goes in the space between the box and the buttons, if there is any.
+    const fy = (top + boxH + by - 27) / 2, room = by - 27 - (top + boxH) >= 76;
+    if (this.fig) this.fig.setPosition(rx + 44, fy).setVisible(room);
+    this.figText.setWordWrapWidth(rw - 100).setPosition(rx + 88, fy).setVisible(room);
+    if (this.fig && room) g.strokeCircle(rx + 44, fy, 36);
     this.dock.setPosition(rx + 75, by).setVisible(captain);
     this.go.setPosition(right - 85, by).setVisible(captain);
     this.waiting.setPosition(rx + rw / 2, by).setText(captain ? '' : `${captainName()} says when to go…`);

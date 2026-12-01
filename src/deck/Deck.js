@@ -218,7 +218,7 @@ export class Deck {
     scene.tweens.add({ targets: bubble, scale: 1, duration: 160, ease: 'Back.Out' });
     scene.tweens.add({ targets: bubble, alpha: 0, delay: 3500, duration: 500, onComplete: () => bubble.destroy() });
     this.pulse(door.cx, door.cy, hex(p.color));
-    sfx.fault(); buzz('LIGHT');
+    sfx.call(); buzz('LIGHT');
   }
 
   // ---------- physics ----------

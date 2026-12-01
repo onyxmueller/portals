@@ -5,12 +5,14 @@ import { COLORS } from '../config/settings.js';
 import { net, state, createCrew, joining } from '../net.js';
 import { text, button } from '../ui/widgets.js';
 import { followJoin, followResize, sceneFor } from './route.js';
+import { music } from '../audio/sfx.js';
 
 export class HomeScene extends Phaser.Scene {
   constructor() { super('Home'); }
 
   create() {
     setupCamera(this);
+    music('dock');
     if (state.crew) { this.scene.start(sceneFor(state.game.phase)); return; }
 
     this.title = text(this, 0, 0, 'PORTALS', { size: 46, weight: '900', spacing: 2 });

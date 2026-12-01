@@ -10,7 +10,7 @@ import { net, state, send } from '../net.js';
 import { Deck } from '../deck/Deck.js';
 import { text, icon, button, rowFromRight } from '../ui/widgets.js';
 import { openSettings } from '../ui/settings.js';
-import { sfx } from '../audio/sfx.js';
+import { sfx, music } from '../audio/sfx.js';
 import { buzz } from '../native.js';
 import { followPhase, followResize } from './route.js';
 
@@ -20,6 +20,7 @@ const SPOTS = [0.2, 0.35, 0.5, 0.65, 0.8]; // where across the room a fault can 
 const RING = 14;           // how thick a fault's timer ring is
 const STATION_R = 46;      // size of a station's pad
 const STATION_REACH = 150; // how far from a station a finger can be and still be working it
+const TENSE = 40;           // hull at or below this and the music speeds up
 const URGENT = 5000;       // a fault with less than this long left (ms) turns coral: the hull is about to pay
 const FOG = 8;             // depth of the fog; anything that should show through it is drawn above
 const LIGHT = 120;         // how far a finger lights up the fog around it
@@ -94,6 +95,9 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => net.off('game', this.onGame, this));
     this.syncFaults(state.game);
     this.syncGeese(state.game);
+    this.tune();
+    if (state.game.ev === 'launch') sfx.launch();
+    this.hurried = 0; // when the hurry-up tick last sounded
     this.shiftSeen = state.game.shift || 0;
 
     followPhase(this, 'run');
@@ -153,14 +157,15 @@ export class GameScene extends Phaser.Scene {
       this.frameG.setAlpha(1);
       this.tweens.add({ targets: this.frameG, alpha: 0, delay: 250, duration: 700 });
       this.banner('HONK!', 'A goose pecked the hull');
-      sfx.damage(); buzz('MEDIUM');
+      sfx.damage(); sfx.honk(); buzz('MEDIUM');
     }
     this.seenHull = m.hull;
+    this.tune();
     this.syncGeese(m);
     if (m.ev === 'fault' && m.who === state.me) { sfx.fault(); buzz('LIGHT'); }
     if (m.ev === 'burst') this.asteroids();
-    if (m.ev === 'goose' && m.who === state.me) { this.banner('GOOSE LOOSE!', 'Drop it on the airlock'); sfx.fault(); buzz('LIGHT'); }
-    if (m.ev === 'warn') { this.banner('WORMHOLE!', 'The doors are about to move'); sfx.strike(); buzz('LIGHT'); }
+    if (m.ev === 'goose' && m.who === state.me) { this.banner('GOOSE LOOSE!', 'Drop it on the airlock'); sfx.honk(); buzz('LIGHT'); }
+    if (m.ev === 'warn') { this.banner('WORMHOLE!', 'The doors are about to move'); sfx.warp(); buzz('LIGHT'); }
     // The doors moved: redraw them, and ring each one so eyes go to where they are now.
     if ((m.shift || 0) !== this.shiftSeen) {
       this.shiftSeen = m.shift || 0;
@@ -169,7 +174,7 @@ export class GameScene extends Phaser.Scene {
         const p = state.players.find((x) => x.id === id);
         this.deck.pulse(d.cx, d.cy, p ? Phaser.Display.Color.HexStringToColor(p.color).color : COLORS.cream);
       }
-      if (m.ev === 'swap') { sfx.strike(); buzz('MEDIUM'); }
+      if (m.ev === 'swap') { sfx.warp(); buzz('MEDIUM'); }
     }
     // A station moves if its crewmate drops out: redraw the doors and my own pad.
     const where = JSON.stringify(m.stations || []);
@@ -192,6 +197,12 @@ export class GameScene extends Phaser.Scene {
       f.spot = free[Math.floor(Math.random() * free.length)] ?? 0;
     }
     return old.filter((o) => !o.done && !this.faults.some((f) => f.id === o.id));
+  }
+
+  // This leg's music, busier once the hull is low.
+  tune() {
+    const g = state.game;
+    if (g.phase === 'run' && g.level) music('fly', { leg: g.level.n, tense: g.hull <= TENSE });
   }
 
   // Remember how long each loose goose has left, and lose any goose in my room that the ship
@@ -317,7 +328,7 @@ export class GameScene extends Phaser.Scene {
     if (mine.how === 'taps') {
       // The Pump: every tap adds a little, and it drains between taps (see update).
       w.done += 1 / mine.taps;
-      sfx.send(); buzz('LIGHT');
+      sfx.tick(); buzz('LIGHT');
       if (w.done >= 1) this.finishWork();
       return true;
     }
@@ -339,7 +350,7 @@ export class GameScene extends Phaser.Scene {
     w.finger.a = a;
     const before = w.done;
     w.done += Math.abs(d) / (mine.turns * TAU);
-    if (Math.floor(w.done * mine.turns * 4) > Math.floor(before * mine.turns * 4)) { sfx.send(); buzz('LIGHT'); } // a click every quarter turn
+    if (Math.floor(w.done * mine.turns * 4) > Math.floor(before * mine.turns * 4)) { sfx.tick(); buzz('LIGHT'); } // a click every quarter turn
     if (w.done >= 1) this.finishWork();
   }
 
@@ -352,6 +363,7 @@ export class GameScene extends Phaser.Scene {
     if (!mine || mine.how !== 'hold') return;
     if (w.done >= mine.green[0] && w.done <= mine.green[1]) { this.finishWork(); return; }
     w.done = 0; w.note = 'Too soon. Hold it longer';
+    sfx.fizz();
   }
 
   // The station has finished: the part on it is a new part now, and it pops off the pad.
@@ -374,7 +386,7 @@ export class GameScene extends Phaser.Scene {
       if (w.done >= 1) { // held too long: it has to cool, and you start again
         w.done = 0; w.finger = null; w.note = 'Too hot! Let go in the green';
         this.cameras.main.shake(120, 0.003);
-        sfx.airlock(); buzz('MEDIUM');
+        sfx.fizz(); buzz('MEDIUM');
       }
     } else if (mine.how === 'taps') {
       w.done = Math.max(0, w.done - mine.drain * dt / 1000);
@@ -516,6 +528,7 @@ export class GameScene extends Phaser.Scene {
       const p = this.spotPos(f.spot), part = PARTS[f.kind], s = this.slots[shown++];
       if (!s) break;
       const left = Math.max(0, f.deadline - now), urgent = left < URGENT;
+      if (urgent && now - this.hurried > 480) { this.hurried = now; sfx.hurry(); } // a tick that says hurry up
       const width = urgent ? RING + 2 * Math.sin(now / 90) : RING;
       g.fillStyle(COLORS.panel, 1).fillCircle(p.x, p.y, SR + RING / 2 - 2);
       g.lineStyle(width, urgent ? COLORS.bad : COLORS.warn, 1).beginPath();

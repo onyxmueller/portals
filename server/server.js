@@ -91,7 +91,7 @@ function gameMsg(crew, ev, who) {
   const g = crew.game, now = Date.now(), lv = levelOf(crew);
   return {
     t: 'game', phase: g.phase, hull: g.hull, score: g.score, goal: g.goal, stars: g.stars, ev, who,
-    level: { n: legOf(crew), of: LEVELS.length, name: lv.name, story: lv.story, tip: lv.tip, won: lv.won, station: lv.station || null, twist: lv.twist || null },
+    level: { n: legOf(crew), of: LEVELS.length, name: lv.name, story: lv.story, tip: lv.tip, won: lv.won, fig: lv.fig || null, station: lv.station || null, twist: lv.twist || null },
     stations: g.stations,
     shift: g.shift, // how many times the doors have moved this leg
     geese: g.geese.map((x) => ({ id: x.id, ttl: x.ttl, left: Math.max(0, x.deadline - now) })),

@@ -4,7 +4,7 @@ import { view, setupCamera } from '../view.js';
 import { COLORS } from '../config/settings.js';
 import { state } from '../net.js';
 import { text, disc } from '../ui/widgets.js';
-import { initAudio } from '../audio/sfx.js';
+import { initAudio, music } from '../audio/sfx.js';
 import { sceneFor, followResize } from './route.js';
 
 export class TitleScene extends Phaser.Scene {
@@ -12,6 +12,7 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     setupCamera(this);
+    music('dock');
     this.back = this.add.graphics();
     this.title = text(this, 0, 0, 'PORTALS', { size: 60, weight: '900', spacing: 2 });
     this.tagline = text(this, 0, 0, 'A spaceship held together by teamwork', { size: 15, color: COLORS.dim });

@@ -177,7 +177,7 @@ let go in the green), Goose trouble (loose geese to airlock before they peck the
 leads to the other). Checked on the server and in a browser, not yet played on real phones.
 Ideas not built: fabricator, crates, two-room jobs, work on the fault itself.
 
-### Phase 5: Art, music and sound (look built; sound and music to do)
+### Phase 5: Art, music and sound (built; sound and music not yet heard on a phone)
 
 Chosen direction: "space-age print" for the game (deep teal, cream, mustard, a planet behind the
 status strip, bold capitals for fault names only, flat shapes with hard shadows), with the
@@ -192,8 +192,15 @@ and two bundled typefaces (Rubik, IBM Plex Mono). One change from the mocks: the
 the bottom is the colour of your room, so crewmates can match a door on their screen to your
 phone. After trying it on a phone, the game was turned to landscape (wide rooms suit a ship, and
 there is more space): upright phones draw it sideways, upright tablets letterbox it, and faults
-now appear at one of five spots across the room, not always the same two. Still to do: sound effects and music, the Charger drawing on its briefing page, and a
-check of how it all looks on real phones.
+now appear at one of five spots across the room, not always the same two. 
+Sound: every effect and all the music is made in code (`src/audio/sfx.js`), with no audio
+files. Each event has its own sound (fling, catch, fault, call-out, fix, hull lost, asteroids,
+airlock, stations, goose, wormhole, win, lose). Music is a small step sequencer: a calm tune at
+the dock and a driving one while flying, in a different key and pattern for each leg, speeding
+up when the hull is at 40% or less. Music plays only on the captain's phone unless a phone
+changes that in Settings, because the same tune from every phone out of step is a mess. Each
+briefing page has a labelled drawing. Written without being listened to: it needs ears on a
+real phone, and tuning after.
 
 - Start as a designer, not a builder: mock up a few different visual approaches (two or three
   distinct directions, each shown on the same screen) and choose between them before anything

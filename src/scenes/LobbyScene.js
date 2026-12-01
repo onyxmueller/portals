@@ -12,12 +12,14 @@ import { openSettings } from '../ui/settings.js';
 import { openInvite } from '../ui/invite.js';
 import { hasAim, setAim, angleOf } from '../throw/edges.js';
 import { followPhase, followResize } from './route.js';
+import { music } from '../audio/sfx.js';
 
 export class LobbyScene extends Phaser.Scene {
   constructor() { super('Lobby'); }
 
   create() {
     setupCamera(this);
+    music('dock');
     this.deck = new Deck(this);
     this.pointing = null; // while pointing out the crew: { queue: [crewmates still to do], got: { id: angle } }
 
