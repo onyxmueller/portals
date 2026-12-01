@@ -383,7 +383,7 @@ export class Deck {
       this.doorSpots.push({ cx, cy });
     }
 
-    this.status.setPosition(view.safeLeft + 16, Deck.rowY()); // on the planet, at the left
+    this.status.setPosition(view.safeLeft + 16 + (this.statusShift || 0), Deck.rowY()); // on the planet, at the left
     this.refreshStatus();
 
     for (const it of this.items) if (it.state === 'in') { it.x = clamp(it.x, R, W - R); it.y = clamp(it.y, R, H - R); }

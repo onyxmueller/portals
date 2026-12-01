@@ -3,6 +3,7 @@
 import { view } from '../view.js';
 import { COLORS } from '../config/settings.js';
 import { text } from './widgets.js';
+import { onBack } from './back.js';
 
 export function openStats(scene) {
   const { W, H } = view, pw = Math.min(W - 40, 420), ph = 190;
@@ -14,7 +15,8 @@ export function openStats(scene) {
     text(scene, 0, 22, 'Legs flown, faults fixed, parts thrown and\ngeese shown the airlock will be kept here.', { size: 13, mono: true, color: COLORS.dim }).setLineSpacing(5),
     text(scene, 0, 70, 'Tap outside to close', { size: 12, color: COLORS.faint }),
   ]).setDepth(20);
-  const close = () => { scene.events.off('shutdown', close); blocker.destroy(); panel.destroy(); };
+  const close = () => { off(); scene.events.off('shutdown', close); blocker.destroy(); panel.destroy(); };
+  const off = onBack(scene, close);
   scene.events.once('shutdown', close);
   blocker.on('pointerup', close);
 }

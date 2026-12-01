@@ -4,6 +4,7 @@ import { view, setupCamera } from '../view.js';
 import { COLORS } from '../config/settings.js';
 import { net, state, createCrew, joining } from '../net.js';
 import { text, button } from '../ui/widgets.js';
+import { backButton } from '../ui/back.js';
 import { followJoin, followResize, sceneFor } from './route.js';
 import { music } from '../audio/sfx.js';
 
@@ -20,6 +21,7 @@ export class HomeScene extends Phaser.Scene {
     this.start = button(this, 'START A CREW', () => { createCrew(); this.refresh(); }, { w: 250, h: 56, kind: 'primary' });
     this.join = button(this, 'Join a crew', () => this.scene.start('Join'), { w: 250, h: 56, kind: 'outline' });
     this.note = text(this, 0, 0, '', { size: 13, color: COLORS.faint });
+    this.back = backButton(this, () => this.scene.start('Title'));
 
     net.on('online', this.refresh, this);
     this.events.once('shutdown', () => net.off('online', this.refresh, this));
@@ -44,5 +46,6 @@ export class HomeScene extends Phaser.Scene {
     this.start.setPosition(W / 2 - 135, H * 0.62);
     this.join.setPosition(W / 2 + 135, H * 0.62);
     this.note.setPosition(W / 2, H - safeBottom - 30);
+    this.back.place();
   }
 }

@@ -7,6 +7,7 @@ import { net, state, send, isCaptain, leaveCrew } from '../net.js';
 import { text, button } from './widgets.js';
 import { hasAim, setAim } from '../throw/edges.js';
 import { sound, setSound } from '../audio/sfx.js';
+import { onBack } from './back.js';
 
 const HELP = {
   neighbors: 'Phones in a row or circle. Your left edge leads to the room on your left, your right edge to the room on your right.',
@@ -110,7 +111,9 @@ export function openSettings(scene) {
     help.setText(HELP[state.mode]);
     paintLeg();
   };
+  const off = onBack(scene, close);
   function close() {
+    off();
     net.off('room', sync); net.off('game', sync);
     scene.events.off('shutdown', close);
     blocker.destroy(); panel.destroy();

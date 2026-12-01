@@ -55,6 +55,10 @@ captain presses **Go!** Then:
   warning. It also brings back the Charger and the asteroids.
 - Spare parts pile up. Leave one on the **airlock** to throw it away.
 
+**Going back.** The setup screens have a round back button in the bottom-left corner: it steps
+back through Join, Start-or-join and the title, and from the dock it leaves the crew (after
+asking). Android's back button and the Escape key do the same, and close an open panel first.
+
 Before launch the ship is docked and you can practise throwing. To fling: drag a part and let go.
 Hit an edge fast enough and it travels; too slow and it bounces back. However hard you throw, a
 part arrives at a steady speed so it doesn't sail across the next phone.
@@ -146,7 +150,7 @@ installs the server's packages.
 | `src/deck/Deck.js` | The play area: parts, portals along the edges, dragging, and the throw physics |
 | `src/throw/edges.js` | Which crewmate each stretch of screen edge leads to, including where you pointed |
 | `src/scenes/` | The screens: title, home (start or join a crew), join (type a code), lobby (docked), story (briefing before a leg), game (flying), results (leg finished or ship lost) |
-| `src/ui/` | Buttons, sharp text, the Settings panel and the Invite panel (crew code and QR) |
+| `src/ui/` | Buttons, sharp text, the back button, the Settings panel and the Invite panel (crew code and QR) |
 | `src/audio/sfx.js` | Every sound effect and the music, made in code (no audio files) |
 | `src/ui/icons.js` | Every picture in the game (parts and rooms), drawn as simple shapes |
 | `src/net.js` | The connection to the game server |

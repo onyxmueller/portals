@@ -8,6 +8,7 @@ import { state } from '../net.js';
 import { text, icon, button, disc, hex } from '../ui/widgets.js';
 import { openSettings } from '../ui/settings.js';
 import { openStats } from '../ui/stats.js';
+import { onBack, putAway } from '../ui/back.js';
 import { initAudio, music } from '../audio/sfx.js';
 import { sceneFor, followResize } from './route.js';
 
@@ -42,6 +43,7 @@ export class TitleScene extends Phaser.Scene {
     this.stats = button(this, 'Stats', () => openStats(this), { w: 130, h: 46 });
     this.settings = button(this, 'Settings', () => openSettings(this), { w: 130, h: 46 });
     this.input.once('pointerdown', initAudio);
+    onBack(this, putAway);
 
     this.time.addEvent({ delay: EVERY, loop: true, callback: this.fling, callbackScope: this });
     for (let i = 0; i < 3; i++) this.time.delayedCall(i * 250, this.fling, null, this);

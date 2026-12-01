@@ -7,6 +7,7 @@ import { COLORS, SITE } from '../config/settings.js';
 import { state } from '../net.js';
 import { NATIVE, share } from '../native.js';
 import { text, button } from './widgets.js';
+import { onBack } from './back.js';
 
 // On the live site and in the apps, links point at the live site. On a test server
 // (npm start / npm run dev) they point back at that server so phones on the Wi-Fi can join it.
@@ -45,7 +46,9 @@ export function openInvite(scene) {
   const bg = scene.add.rectangle(0, tall / 2, pw, tall, COLORS.panel, 0.98).setStrokeStyle(1, COLORS.line).setInteractive();
   panel.addAt(bg, 0);
 
+  const off = onBack(scene, close);
   function close() {
+    off();
     scene.events.off('shutdown', close);
     blocker.destroy(); panel.destroy();
   }

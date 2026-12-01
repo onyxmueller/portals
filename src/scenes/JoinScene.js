@@ -5,6 +5,7 @@ import { view, setupCamera } from '../view.js';
 import { COLORS, CODE_LETTERS, CODE_LENGTH } from '../config/settings.js';
 import { net, state, joinCrew } from '../net.js';
 import { text, button } from '../ui/widgets.js';
+import { backButton } from '../ui/back.js';
 import { followJoin, followResize } from './route.js';
 import { music } from '../audio/sfx.js';
 
@@ -28,7 +29,7 @@ export class JoinScene extends Phaser.Scene {
     this.note = text(this, 0, 0, '', { size: 14, color: COLORS.warnCss });
     this.keys = [...CODE_LETTERS].map((ch) => button(this, ch, () => this.type(ch), { w: 52, h: 46 }));
     this.del = button(this, '⌫ Delete', () => this.type(null), { w: 130, h: 44 });
-    this.back = button(this, 'Back', () => this.scene.start('Home'), { w: 130, h: 44 });
+    this.back = backButton(this, () => this.scene.start('Home'));
 
     const onError = (why) => {
       this.busy = false; this.code = '';
@@ -77,8 +78,8 @@ export class JoinScene extends Phaser.Scene {
     const { W, H } = view, { bh, y } = this.boxes(), lx = W * 0.3;
     this.heading.setPosition(lx, y - 30);
     this.note.setPosition(lx, y + bh + 22);
-    this.back.setPosition(lx - 70, y + bh + 70);
-    this.del.setPosition(lx + 70, y + bh + 70);
+    this.back.place();
+    this.del.setPosition(lx, y + bh + 70);
     const step = 58, rows = Math.ceil(this.keys.length / COLS), rowStep = Math.min(56, (H - 40) / rows);
     const x0 = W * 0.7 - (step * (COLS - 1)) / 2, top = H / 2 - (rowStep * (rows - 1)) / 2;
     this.keys.forEach((k, i) => k.setPosition(x0 + (i % COLS) * step, top + Math.floor(i / COLS) * rowStep));

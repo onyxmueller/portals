@@ -4,12 +4,13 @@
 import Phaser from 'phaser';
 import { view, setupCamera } from '../view.js';
 import { COLORS } from '../config/settings.js';
-import { net, state, send, isCaptain, captainName, others } from '../net.js';
+import { net, state, send, isCaptain, captainName, others, leaveCrew } from '../net.js';
 import { Deck } from '../deck/Deck.js';
 import { text, icon, button, rowFromRight, hex } from '../ui/widgets.js';
 import { roomIcon } from '../ui/icons.js';
 import { openSettings } from '../ui/settings.js';
 import { openInvite } from '../ui/invite.js';
+import { backButton, confirm } from '../ui/back.js';
 import { hasAim, setAim, angleOf } from '../throw/edges.js';
 import { followPhase, followResize } from './route.js';
 import { music } from '../audio/sfx.js';
@@ -40,6 +41,13 @@ export class LobbyScene extends Phaser.Scene {
     this.launch = button(this, 'LAUNCH', () => send({ t: 'launch' }), { h: 44, kind: 'primary' });
     this.settings = button(this, 'Settings', () => openSettings(this));
     this.cancel = button(this, 'Cancel', () => this.stopPointing(false));
+    // Back: out of pointing if that's what we're doing, otherwise off the ship (after asking).
+    this.back = backButton(this, () => {
+      if (this.pointing) return this.stopPointing(false);
+      const alone = others().length === 0;
+      confirm(this, 'Leave the crew?', alone ? 'Nobody else is aboard, so this crew and its code will be gone.' : 'Your room is given up. You can join again with the code.', 'Leave', 'Stay', () => leaveCrew());
+    });
+    this.deck.statusShift = this.back.wide;
 
     net.on('room', this.onRoom, this);
     net.on('game', this.layout, this); // the captain may pick a different leg
@@ -124,6 +132,7 @@ export class LobbyScene extends Phaser.Scene {
     const { W } = view, pointing = !!this.pointing;
     const y0 = Deck.inset('T') + 66; // below any doors on the top edge
     const row = Deck.rowY(), right = W - view.safeRight - 10;
+    this.back.place();
 
     for (const t of this.roster) t.destroy();
     this.roster = [];
