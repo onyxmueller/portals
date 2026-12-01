@@ -1,5 +1,6 @@
 // The Settings panel: how edges map to crewmates and which leg is next (for the whole crew),
-// throw feel (this phone only), and a few housekeeping buttons. Tap outside it to close.
+// sound and throw feel (this phone only), and a few housekeeping buttons. Opened from the
+// title screen, before there is a crew, it shows only this phone's choices. Tap outside it to close.
 import { view } from '../view.js';
 import { SETTINGS, COLORS } from '../config/settings.js';
 import { net, state, send, isCaptain, leaveCrew } from '../net.js';
@@ -13,9 +14,10 @@ const HELP = {
 };
 
 export function openSettings(scene) {
-  const { W, H } = view;
+  const { W, H } = view, aboard = !!state.crew;
   // Wide and short, so it's two columns: the crew's choices on the left, this phone's on the right.
-  const pw = Math.min(W - view.safeLeft - view.safeRight - 20, 720), cw = (pw - 60) / 2, half = (cw - 8) / 2;
+  const full = Math.min(W - view.safeLeft - view.safeRight - 20, 720), cw = (full - 60) / 2, half = (cw - 8) / 2;
+  const pw = aboard ? full : cw + 60;
   const blocker = scene.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0).setDepth(19).setInteractive();
   const panel = scene.add.container(W / 2, 0).setDepth(20);
   let cx = 0, y = 0, tallest = 0; // the column being filled, and how far down it we are
@@ -32,13 +34,17 @@ export function openSettings(scene) {
     return t;
   };
 
+  let neighbors, portals, help;
+  let paintLeg = () => {};
+  const docked = state.game.phase === 'lobby';
+  if (aboard) {
   // ----- left: the whole crew -----
   column(-1);
   heading('EDGE MAPPING (WHOLE CREW)');
-  const neighbors = place(button(scene, 'Neighbors', () => send({ t: 'mode', mode: 'neighbors' }), { w: half, h: 40 }), -half / 2 - 4);
-  const portals = place(button(scene, 'Portals', () => send({ t: 'mode', mode: 'portals' }), { w: half, h: 40 }), half / 2 + 4);
+  neighbors = place(button(scene, 'Neighbors', () => send({ t: 'mode', mode: 'neighbors' }), { w: half, h: 40 }), -half / 2 - 4);
+  portals = place(button(scene, 'Portals', () => send({ t: 'mode', mode: 'portals' }), { w: half, h: 40 }), half / 2 + 4);
   y += 46;
-  const help = text(scene, cx, y, '', { size: 12, color: COLORS.dim }).setWordWrapWidth(cw - 8);
+  help = text(scene, cx, y, '', { size: 12, color: COLORS.dim }).setWordWrapWidth(cw - 8);
   panel.add(help);
   y += 44;
   // If this phone has pointed out where its crewmates sit, that wins over the choice above.
@@ -49,8 +55,6 @@ export function openSettings(scene) {
     y += 40;
   }
   // Docked: the captain picks which leg of the journey to fly next.
-  const docked = state.game.phase === 'lobby';
-  let paintLeg = () => {};
   if (docked && isCaptain() && state.game.level) {
     heading('JOURNEY (CAPTAIN)');
     const pick = (d) => { const lv = state.game.level; send({ t: 'level', n: (lv.n + d + lv.of) % lv.of }); };
@@ -58,8 +62,10 @@ export function openSettings(scene) {
     paintLeg = () => { const lv = state.game.level; t.setText(`Next leg: ${lv.n + 1}, ${lv.name}`); };
   }
 
+  }
+
   // ----- right: this phone -----
-  column(1);
+  column(aboard ? 1 : 0);
   heading('SOUND (THIS PHONE)');
   // Music is one phone's job by default (the captain's): the same tune from every phone, each
   // a little out of step, is a mess.
@@ -80,6 +86,7 @@ export function openSettings(scene) {
   feel('Arrival speed', 'arrivalSpeed', 50, 0, 1500, (v) => (v === 0 ? 'as thrown' : v));
   feel('Friction', 'friction', 0.2, 0, 5, (v) => v.toFixed(1));
   y += 6;
+  if (aboard) {
   // Docked: practice parts. Flying: the captain can end the game.
   if (docked) place(button(scene, '+ Practice part', () => scene.deck.spawnRandom(), { w: half, h: 40 }), -half / 2 - 4);
   else place(button(scene, 'End game', () => { send({ t: 'end' }); close(); }, { w: half, h: 40 }).setVisible(isCaptain()), -half / 2 - 4);
@@ -87,6 +94,7 @@ export function openSettings(scene) {
   y += 46;
   place(button(scene, 'Leave crew', () => leaveCrew(), { w: cw, h: 40 }), 0);
   y += 34;
+  } else y -= 12;
   column(0);
   const tall = tallest;
 
@@ -96,6 +104,7 @@ export function openSettings(scene) {
   panel.y = Math.max(view.safeTop + 6, (H - tall) / 2);
 
   const sync = () => {
+    if (!aboard) return;
     neighbors.setOn(state.mode === 'neighbors');
     portals.setOn(state.mode === 'portals');
     help.setText(HELP[state.mode]);

@@ -221,6 +221,8 @@ real phone, and tuning after.
 - Big moments when things go right and wrong.
 - An endless mode for after the campaign.
 - A results screen with crew stats ("most parts thrown", "most airlocked").
+- The ship's log behind the title screen's **Stats** button (the button and an empty panel are
+  there already): legs flown, faults fixed, parts thrown, geese airlocked, kept on the phone.
 
 **Done when:** someone who has never seen the game can join and be useful within a minute.
 
