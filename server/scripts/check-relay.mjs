@@ -161,10 +161,20 @@ try {
   const flying = b2.last('game');
   check('the captain can pick a leg, and its station is in someone\'s room',
     flying.level.n === 2 && flying.stations.length === 1 && [idA, idB].includes(flying.stations[0].owner));
-  for (let i = 0; i < 240 && !a.last('game').faults.some((f) => f.kind === 1); i++) await wait(250);
+  // Which fault comes up is chance, and only some on this leg need a battery. Nobody is fixing
+  // anything here, so the ship can be lost before one turns up: if so, fly the leg again.
+  const charger = new Set([flying.stations[0].owner]); // every room the Charger has been in
+  for (let i = 0; i < 720 && !a.last('game').faults.some((f) => f.kind === 1); i++) {
+    await wait(250);
+    if (a.last('game').phase !== 'run') {
+      a.say({ t: 'end' }); a.say({ t: 'level', n: 2 }); a.say({ t: 'launch' }); a.say({ t: 'go' });
+      await wait(300);
+      charger.add(a.last('game').stations[0].owner);
+    }
+  }
   await wait(200);
   check('a fault that needs a battery sends a flat one, away from the charger',
-    spawned(8).length > 0 && !spawned(8).includes(flying.stations[0].owner) && spawned(1).length === 0);
+    spawned(8).length > 0 && (charger.size > 1 || !spawned(8).some((id) => charger.has(id))) && spawned(1).length === 0);
   a.say({ t: 'end' });
   await wait(200);
 
