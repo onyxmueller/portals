@@ -15,7 +15,8 @@ export function setSound(change) {
 
 let ac = null, sfxBus = null, musicBus = null, noiseBuf = null;
 
-// Browsers only allow sound after a tap, so call this from a tap handler.
+// Browsers only allow sound after a tap, so call this from a tap handler. (The phone apps
+// don't have that rule: main.js calls it as the app opens.)
 export function initAudio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;

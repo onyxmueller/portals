@@ -108,7 +108,9 @@ held either way) and use the phone's real haptics.
     npm run android    # build the page, copy it into the Android app and open Android Studio
 
 Then press Run. Run the command again after changing the game so the apps get the new build.
-Building needs Xcode, and Android Studio (its bundled Java is new enough; Java 17 is not).
+Building needs Xcode, Android Studio's SDK, and Java 21 for the Android build (17 is too old,
+and the build tool can't run on 25, which newer Android Studios bundle). `mise.toml` pins Java 21
+for this folder, so with mise: `mise install`, then `mise exec -- ./gradlew assembleDebug` in `android/`.
 
 ## Check and measure
 

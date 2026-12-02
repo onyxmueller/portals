@@ -3,6 +3,8 @@ import { DPR, view, measure, pagePoint } from './view.js';
 import { COLORS } from './config/settings.js';
 import { connect } from './net.js';
 import { drawIcons, addIcons } from './ui/icons.js';
+import { NATIVE } from './native.js';
+import { initAudio } from './audio/sfx.js';
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
 import '@fontsource/rubik/latin-900.css';
@@ -43,6 +45,9 @@ Promise.all([drawIcons(), ...fonts.map((f) => document.fonts.load(f).catch(() =>
     disableContextMenu: true,
     scene: [BootScene, TitleScene, HomeScene, JoinScene, LobbyScene, StoryScene, GameScene, ResultsScene],
   });
+  // The phone apps may play sound straight away, so the title music is there when the app opens.
+  // (A browser makes a page wait for the first tap; the screens start the sound on that.)
+  if (NATIVE) initAudio();
   // When the game is drawn sideways (an upright phone), Phaser can't work out where a touch
   // landed by itself, so we tell it.
   const input = window.game.input, usual = input.transformPointer;
