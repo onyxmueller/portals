@@ -108,6 +108,7 @@ try {
   await wait(1600);
   const fault = a.last('game').faults[0];
   check('go starts the leg and a fault appears', b.last('game').phase === 'run' && !!fault);
+  check('the first leg opens gently: one slow fault, and nothing else until it is fixed', a.last('game').faults.length === 1 && fault?.ttl === 45000);
   if (fault) {
     const owner = fault.owner === idA ? a : b, other = owner === a ? b : a;
     check('the part to fix it appears in the other room', other.log.some((m) => m.t === 'spawn' && m.item.kind === fault.kind));
@@ -119,6 +120,7 @@ try {
     owner.say({ t: 'fix', id: fault.id });
     await wait(200);
     check('fixing it scores a point', other.last('game').score === 1 && !other.last('game').faults.some((f) => f.id === fault.id));
+    check('with one fault to go, the crew is told', other.last('game').cheer?.kind === 'last');
   }
 
   // ---- dropping out and coming back ----
@@ -144,6 +146,7 @@ try {
   await wait(200);
   const won = b2.last('game');
   check('reaching the goal finishes the leg with stars', won.phase === 'won' && won.stars >= 1 && won.level.n === 0);
+  check('and with awards for who did the most', won.awards.some((x) => x.title === 'Chief fixer' && [idA, idB].includes(x.id) && x.n >= 1));
   a.say({ t: 'launch' });
   await wait(200);
   check('the next launch briefs the next leg', b2.last('game').phase === 'story' && b2.last('game').level.n === 1);
@@ -205,6 +208,25 @@ try {
   for (let i = 0; i < 80 && !a.last('game').shift; i++) await wait(250);
   check('in the wormhole the doors are told to move, after a warning',
     a.last('game').shift === 1 && a.log.some((m) => m.t === 'game' && m.ev === 'warn') && a.log.some((m) => m.t === 'game' && m.ev === 'swap'));
+  a.say({ t: 'end' }); await wait(200);
+
+  // ---- endless ----
+  a.say({ t: 'level', n: 8 });
+  await wait(200);
+  check('endless cannot be picked before the journey is done', b2.last('game').level.n !== 8);
+  a.say({ t: 'level', n: 8, done: true }); // this phone's log says its owner has finished the journey before
+  a.say({ t: 'launch' }); a.say({ t: 'go' });
+  await wait(300);
+  const deep = b2.last('game');
+  check('a captain who has finished it can fly endless: no goal, wave 1', deep.phase === 'run' && deep.level.endless === true && deep.goal === 0 && deep.level.wave === 0);
+  for (let n = 0; n < 2; n++) { // a wave is 2 faults long here
+    let f;
+    for (let i = 0; i < 60 && !(f = a.last('game').faults[0]); i++) await wait(250);
+    if (f) (f.owner === idA ? a : b2).say({ t: 'fix', id: f.id });
+    await wait(200);
+  }
+  const wave2 = b2.last('game');
+  check('clearing a wave starts the next one and keeps flying', a.log.some((m) => m.t === 'game' && m.ev === 'wave') && wave2.phase === 'run' && wave2.level.wave === 1 && wave2.score === 2 && wave2.faults.length === 0);
   a.say({ t: 'end' }); await wait(200);
 
   // ---- the captain leaves ----

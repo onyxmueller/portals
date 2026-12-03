@@ -105,6 +105,8 @@ export const sfx = {
   }),
   // Fixed: three bright notes going up.
   fix: fx((b) => [72, 76, 84].forEach((n, i) => tone(b, { type: 'triangle', f: hz(n), at: i * 0.07, dur: 0.28, vol: 0.2 }))),
+  // The whole crew did something worth a cheer.
+  cheer: fx((b) => [76, 79, 84, 88].forEach((n, i) => tone(b, { type: 'triangle', f: hz(n), at: i * 0.06, dur: 0.24, vol: 0.16 }))),
   // Running out of time on one of my faults.
   hurry: fx((b) => tone(b, { type: 'square', f: 1320, dur: 0.05, vol: 0.05, cut: 3000 })),
   // Hull lost. This low thud is only ever used for that.

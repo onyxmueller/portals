@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DPR, view, measure, pagePoint } from './view.js';
 import { COLORS } from './config/settings.js';
 import { connect } from './net.js';
+import './log.js'; // the ship's log listens to the game from the start
 import { drawIcons, addIcons } from './ui/icons.js';
 import { NATIVE } from './native.js';
 import { initAudio } from './audio/sfx.js';

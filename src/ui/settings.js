@@ -8,6 +8,7 @@ import { text, button } from './widgets.js';
 import { hasAim, setAim } from '../throw/edges.js';
 import { sound, setSound } from '../audio/sfx.js';
 import { onBack, closeButton, confirm } from './back.js';
+import { log } from '../log.js';
 
 const HELP = {
   neighbors: 'Phones in a row or circle. Your left edge leads to the room on your left, your right edge to the room on your right.',
@@ -58,9 +59,13 @@ export function openSettings(scene) {
   // Docked: the captain picks which leg of the journey to fly next.
   if (docked && isCaptain() && state.game.level) {
     heading('JOURNEY (CAPTAIN)');
-    const pick = (d) => { const lv = state.game.level; send({ t: 'level', n: (lv.n + d + lv.of) % lv.of }); };
+    // Endless comes after the last leg, once this crew (or this phone's owner) has finished the journey.
+    const pick = (d) => {
+      const lv = state.game.level, count = lv.of + (state.game.endless || log.done ? 1 : 0);
+      send({ t: 'level', n: (lv.n + d + count) % count, done: log.done });
+    };
     const t = stepper(() => pick(-1), () => pick(1));
-    paintLeg = () => { const lv = state.game.level; t.setText(`Next leg: ${lv.n + 1}, ${lv.name}`); };
+    paintLeg = () => { const lv = state.game.level; t.setText(lv.endless ? `Next: Endless, ${lv.name}` : `Next leg: ${lv.n + 1}, ${lv.name}`); };
   }
 
   }

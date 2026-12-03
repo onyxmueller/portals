@@ -12,6 +12,7 @@ import { text, icon, button, rowFromRight } from '../ui/widgets.js';
 import { openSettings } from '../ui/settings.js';
 import { sfx, music } from '../audio/sfx.js';
 import { buzz } from '../native.js';
+import { log, note } from '../log.js';
 import { followPhase, followResize } from './route.js';
 
 const R = SETTINGS.partRadius, SR = SETTINGS.socketRadius, AR = SETTINGS.airlockRadius;
@@ -24,6 +25,10 @@ const TENSE = 40;           // hull at or below this and the music speeds up
 const URGENT = 5000;       // a fault with less than this long left (ms) turns coral: the hull is about to pay
 const FOG = 8;             // depth of the fog; anything that should show through it is drawn above
 const LIGHT = 120;         // how far a finger lights up the fog around it
+const CRITICAL = 30;       // the hull dropping to this or below gets a warning of its own
+// Pointers for new players: a part that sits still for a moment shows where it should go. They
+// stop once this phone's owner has fixed and thrown a few (counted in the ship's log).
+const HINT_FIXES = 3, HINT_THROWS = 6, HINT_WAIT = 1200;
 const TAU = Math.PI * 2;
 
 export class GameScene extends Phaser.Scene {
@@ -41,6 +46,7 @@ export class GameScene extends Phaser.Scene {
     const over = this.foggy ? FOG + 1 : 1; // in fog, alarms and words still show
     this.geese = new Map(); // goose id -> { deadline, ttl }, as the ship last told us
     this.geeseG = this.add.graphics().setDepth(6);
+    this.hintG = this.add.graphics().setDepth(4);
 
     this.airlockG = this.add.graphics().setDepth(1);
     this.airlockLabel = text(this, 0, 0, 'airlock', { size: 13, color: COLORS.dim }).setOrigin(0, 0.5).setDepth(1);
@@ -159,9 +165,12 @@ export class GameScene extends Phaser.Scene {
       this.banner('HONK!', 'A goose pecked the hull');
       sfx.damage(); sfx.honk(); buzz('MEDIUM');
     }
+    if (m.hull <= CRITICAL && this.seenHull > CRITICAL && m.hull > 0) this.banner('HULL CRITICAL', `${m.hull}% left. Fix everything!`);
     this.seenHull = m.hull;
     this.tune();
     this.syncGeese(m);
+    if (m.cheer) this.cheer(m);
+    if (m.ev === 'wave') this.wave(m);
     if (m.ev === 'fault' && m.who === state.me) { sfx.fault(); buzz('LIGHT'); }
     if (m.ev === 'burst') this.asteroids();
     if (m.ev === 'goose' && m.who === state.me) { this.banner('GOOSE LOOSE!', 'Drop it on the airlock'); sfx.honk(); buzz('LIGHT'); }
@@ -202,7 +211,7 @@ export class GameScene extends Phaser.Scene {
   // This leg's music, busier once the hull is low.
   tune() {
     const g = state.game;
-    if (g.phase === 'run' && g.level) music('fly', { leg: g.level.n, tense: g.hull <= TENSE });
+    if (g.phase === 'run' && g.level) music('fly', { leg: g.level.endless ? g.level.wave : g.level.n, tense: g.hull <= TENSE });
   }
 
   // Remember how long each loose goose has left, and lose any goose in my room that the ship
@@ -291,10 +300,33 @@ export class GameScene extends Phaser.Scene {
     sfx.strike(); buzz('MEDIUM');
   }
 
-  // A cream banner slapped across the middle of the room for a couple of seconds: something
-  // just happened to the whole ship, and here's what to do about it.
-  banner(title, line) {
+  // A fix worth shouting about, on every phone: the last one before the finish, one made just
+  // in time, or a run of them without a scratch.
+  cheer(m) {
+    const who = (state.players.find((p) => p.id === m.who) || {}).name || 'Someone';
+    const c = m.cheer;
+    if (c.kind === 'last') this.banner('ONE MORE!', 'One fault to go', 1100);
+    else if (c.kind === 'close') this.banner('JUST IN TIME!', m.who === state.me ? 'You saved it' : `${who} saved it`, 1100);
+    else this.banner(`${c.n} IN A ROW!`, 'Not a scratch on the hull', 1100);
+    sfx.cheer(); buzz('LIGHT');
+  }
+
+  // Endless: a wave is cleared. Everything left in the room is swept away, the hull gets a
+  // little back, and the banner says what the next wave brings.
+  wave(m) {
+    for (const it of [...this.deck.items]) { this.deck.flash(it.x, it.y, COLORS.cream); this.deck.remove(it); }
+    this.work = null;
+    const flash = this.add.rectangle(0, 0, view.W, view.H, COLORS.good, 0.3).setOrigin(0).setDepth(11);
+    this.tweens.add({ targets: flash, alpha: 0, duration: 600, onComplete: () => flash.destroy() });
+    this.banner(`WAVE ${m.level.wave + 1}`, m.level.news || '');
+    sfx.launch(); buzz('MEDIUM');
+  }
+
+  // A cream banner slapped across the middle of the room for a couple of seconds (`hold` ms):
+  // something just happened to the whole ship, and here's what to do about it. One at a time.
+  banner(title, line, hold = 1900) {
     const { W, H } = view;
+    if (this.bannerNow) this.bannerNow.destroy();
     const big = text(this, 0, -12, title, { size: 34, weight: '900', color: COLORS.inkCss, spacing: 1 });
     const small = text(this, 0, 20, line, { size: 15, weight: '700', color: COLORS.inkCss });
     const bw = Math.min(W - 70, Math.max(310, big.width + 50, small.width + 50));
@@ -302,8 +334,9 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(COLORS.shadow, 1).fillRect(-bw / 2 + 6, -36, bw, 84);
     g.fillStyle(COLORS.cream, 1).fillRect(-bw / 2, -42, bw, 84);
     const banner = this.add.container(W / 2, H * 0.52, [g, big, small]).setDepth(12).setRotation(-0.05).setScale(0.5);
+    this.bannerNow = banner;
     this.tweens.add({ targets: banner, scale: 1, duration: 200, ease: 'Back.Out' });
-    this.tweens.add({ targets: banner, alpha: 0, delay: 1900, duration: 400, onComplete: () => banner.destroy() });
+    this.tweens.add({ targets: banner, alpha: 0, delay: hold, duration: 400, onComplete: () => { banner.destroy(); if (this.bannerNow === banner) this.bannerNow = null; } });
   }
 
   // ---------- my station ----------
@@ -424,9 +457,10 @@ export class GameScene extends Phaser.Scene {
         used = true; sfx.airlock();
         if (it.kind === GOOSE) { // out it goes (it has a little helmet)
           send({ t: 'out', id: it.id });
+          note('geese');
           this.deck.flash(air.x, air.y, COLORS.good);
           buzz('MEDIUM');
-        }
+        } else send({ t: 'bin' }); // counted towards "tidiest room"
       }
       if (used) this.deck.remove(it);
     }
@@ -453,6 +487,47 @@ export class GameScene extends Phaser.Scene {
       g.arc(it.x, it.y, R + 9, -Math.PI / 2, -Math.PI / 2 + TAU * (left / t.ttl));
       g.strokePath();
     }
+  }
+
+  // ---------- pointers for new players ----------
+  // Nothing to read: a part that has sat still for a moment shows where it's wanted. A dotted
+  // line runs from it to the fault it fixes (in my room), or to the door of the crewmate who
+  // needs it, or to the station that works on it, and a ring slides along the line the way the
+  // part should. Only one part is pointed out at a time.
+  stepHints(now) {
+    const g = this.hintG;
+    g.clear();
+    const fix = log.fixed < HINT_FIXES, fling = log.thrown < HINT_THROWS;
+    if (!fix && !fling) return;
+    for (const it of this.deck.items) {
+      if (it.kind === GOOSE || it.held || it.docked || it.state !== 'in' || Math.hypot(it.vx, it.vy) > 40) { it.stillAt = null; continue; }
+      it.stillAt ??= now;
+      const to = now - it.stillAt >= HINT_WAIT && this.wantedAt(it, fix, fling);
+      if (!to) continue;
+      const dx = to.x - it.x, dy = to.y - it.y, d = Math.hypot(dx, dy);
+      if (d < R * 2) continue;
+      const ux = dx / d, uy = dy / d;
+      g.fillStyle(COLORS.cream, 0.55);
+      for (let at = R + 10; at < d - 6; at += 16) g.fillCircle(it.x + ux * at, it.y + uy * at, 3);
+      const k = ((now - it.stillAt) % 1300) / 1300, ease = 1 - (1 - k) * (1 - k); // sets off fast, slows as it lands
+      g.lineStyle(4, COLORS.cream, 0.9 * (1 - k * k)).strokeCircle(it.x + dx * ease, it.y + dy * ease, R);
+      g.lineStyle(4, COLORS.cream, 0.8).strokeCircle(to.x, to.y, 12 + 5 * Math.sin(now / 160));
+      return;
+    }
+  }
+
+  // Where a part is wanted right now, or null: one of my faults, a crewmate's door, or a station.
+  wantedAt(it, fix, fling) {
+    const mine = this.faults.find((f) => !f.done && f.kind === it.kind);
+    if (mine) return fix ? this.spotPos(mine.spot) : null;
+    const door = (id) => {
+      const p = state.players.find((x) => x.id === id), d = this.deck.doors.get(id);
+      return p && !p.away && d ? { x: d.cx, y: d.cy } : null;
+    };
+    const station = (state.game.stations || []).find((x) => STATIONS[x.type] && STATIONS[x.type].takes === it.kind);
+    if (station) return station.owner === state.me ? (fix && !this.work ? this.stationPos() : null) : fling ? door(station.owner) : null;
+    const theirs = state.game.faults.find((f) => f.owner !== state.me && f.kind === it.kind);
+    return theirs && fling ? door(theirs.owner) : null;
   }
 
   // ---------- fog ----------
@@ -486,7 +561,8 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(COLORS.cream, 1).fillRect(bx, y - 6, bw * k, 12);
     if (hit) g.fillStyle(COLORS.bad, 1).fillRect(bx + bw * k, y - 6, bw * Math.max(0, hit.from - game.hull) / 100, 12);
     this.hullText.setPosition(bx - 12, y).setText(hit ? `Hull ${game.hull}%  −${hit.from - game.hull}%` : `Hull ${game.hull}%`);
-    this.fixedText.setPosition(bx + bw + 12, y).setText(`Fixed ${game.score} of ${game.goal}`);
+    const endless = game.level && game.level.endless; // no finish line: say which wave instead
+    this.fixedText.setPosition(bx + bw + 12, y).setText(endless ? `Fixed ${game.score} · Wave ${game.level.wave + 1}` : `Fixed ${game.score} of ${game.goal}`);
   }
 
   update() {
@@ -494,6 +570,7 @@ export class GameScene extends Phaser.Scene {
     if (this.hit) this.drawHull(); // so the lost piece clears when its moment is over
     this.stepWork(this.game.loop.delta);
     this.stepGeese(now);
+    this.stepHints(now);
     g.clear();
     for (const s of this.slots) { s.ghost.setVisible(false); s.title.setVisible(false); s.needs.setVisible(false); }
 

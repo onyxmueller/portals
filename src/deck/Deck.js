@@ -15,6 +15,7 @@ import { backCorner } from '../ui/back.js';
 import { roomIcon } from '../ui/icons.js';
 import { sfx, initAudio } from '../audio/sfx.js';
 import { buzz } from '../native.js';
+import { note } from '../log.js';
 
 const R = SETTINGS.partRadius;
 const DOOR = 40;          // radius of the half-round "door" that pokes in from the edge for each crewmate
@@ -43,6 +44,8 @@ export class Deck {
     this.doorSpots = [];
     this.doors = new Map(); // player id -> where their door is, for speech bubbles: { x, y, nx, ny }
     this.status = text(scene, 0, 0, '', { size: 13, weight: '700', color: COLORS.onPlanet, align: 'left' }).setOrigin(0, 0.5).setDepth(10);
+    // My room's picture beside its name, so the room can be told by more than its colour.
+    this.statusIcon = icon(scene, 0, 0, 'star', 18, hex(COLORS.onPlanet)).setDepth(10).setVisible(false);
 
     scene.input.on('pointerdown', this.onDown, this);
     scene.input.on('pointermove', this.onMove, this);
@@ -152,6 +155,7 @@ export class Deck {
     });
     // The part keeps sliding off-screen here; that animation covers the network delay.
     it.state = 'leaving'; it.age = 0;
+    if (state.game.phase === 'run') note('thrown'); // for the ship's log (practice throws in the dock don't count)
     this.flash(it.x, it.y, hex(portal.p.color));
     sfx.send(); buzz('LIGHT');
     return true;
@@ -386,7 +390,10 @@ export class Deck {
       this.doorSpots.push({ cx, cy });
     }
 
-    this.status.setPosition(view.safeLeft + 16, Deck.rowY()); // on the planet, at the left
+    // On the planet, at the left: my room's picture, then the status line.
+    this.statusIcon.setPosition(view.safeLeft + 25, Deck.rowY()).setVisible(!!self);
+    if (self) this.statusIcon.setTexture(`icon-${roomIcon(self.name)}`);
+    this.status.setPosition(view.safeLeft + (self ? 40 : 16), Deck.rowY());
     this.refreshStatus();
 
     for (const it of this.items) if (it.state === 'in') { it.x = clamp(it.x, R, W - R); it.y = clamp(it.y, R, H - R); }

@@ -76,6 +76,8 @@ Built so far, as a prototype:
 - iOS and Android apps (Capacitor) that use the same page.
 - The spaceship game: rooms, faults with timers, parts that appear in another room, a shared
   hull, a score, an airlock for junk, and difficulty that climbs.
+- Pointers for new players, cheers, crew awards, an Endless mode after the journey, and a ship's
+  log on each phone.
 - Automatic deploys from GitHub, with a check that two pretend players can play.
 
 ## The phases
@@ -214,15 +216,31 @@ real phone, and tuning after.
 
 **Done when:** nothing on screen or in the speakers is a placeholder.
 
-### Phase 6: Onboarding and group fun
+### Phase 6: Onboarding and group fun (built; not yet tried with a real crew)
 
-- A first level that teaches by doing, with no instructions to read.
-- Shapes and icons alongside colours, so colour-blind players can tell rooms apart.
-- Big moments when things go right and wrong.
-- An endless mode for after the campaign.
-- A results screen with crew stats ("most parts thrown", "most airlocked").
-- The ship's log behind the title screen's **Stats** button (the button and an empty panel are
-  there already): legs flown, faults fixed, parts thrown, geese airlocked, kept on the phone.
+- **A first level that teaches by doing.** Leg 1 opens with two gentle rounds (half the crew
+  gets one slow fault each, then the other half) before the usual pace starts. On any leg, a
+  phone whose owner is new points out where an idle part is wanted, with a dotted line to the
+  fault or to the right door; that stops after a few fixes and throws.
+- **Shapes and icons alongside colours.** Every door, roster row, badge and award already
+  carried its room's picture and name; the status line on the planet now does too. Fixed and
+  too-late moments are a tick and a cross, and an urgent fault pulses and ticks as well as
+  turning coral.
+- **Big moments.** Banners on every phone for 5 fixes in a row, a fix made just in time, one
+  fault to go, hull critical, and each Endless wave. Stars land one at a time on the results screen.
+- **Endless mode,** opened by finishing leg 8: waves that get faster and bring back the
+  journey's twists, until the hull gives out.
+- **Crew awards** on the results screen: most thrown, most fixed, most geese shown out, most
+  binned, most shouts.
+- **The ship's log** behind the title screen's Stats button, kept on the phone.
+
+Still to do: try it with someone who has never seen the game, and tune the Endless numbers.
+
+Open questions from playtesting (2 December 2026), for later:
+
+- Difficulty: still a concern.
+- Geese (and birds generally) in the story: not sure about them.
+- Does the game need a campaign at all, or just Endless? The game this one takes after has no ending.
 
 **Done when:** someone who has never seen the game can join and be useful within a minute.
 

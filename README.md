@@ -56,6 +56,33 @@ captain presses **Go!** Then:
 - Spare parts pile up. Leave one on the **airlock** to throw it away. The airlock only takes
   what you have picked up yourself: a part a crewmate throws in slides over it.
 
+**New players.** Nothing to read first. Leg 1 opens gently: half the crew gets one slow fault
+each and nothing else happens until those are fixed, then the other half, so everyone throws a
+part and fixes a fault before it gets busy. And on any leg, a phone whose owner is new shows
+where a part is wanted: leave a part alone for a moment and a dotted line runs from it to the
+fault it fixes, or to the door of the crewmate who needs it. The pointers stop after that
+player has fixed 3 faults and thrown 6 parts (`HINT_FIXES`, `HINT_THROWS` in
+`src/scenes/GameScene.js`).
+
+**Cheers.** Every phone gets a banner when the crew fixes 5 in a row without losing hull, when
+a fault is fixed with under 3 seconds left, when there is one fault to go, and when the hull
+drops to 30% or less.
+
+**Awards.** The results screen names who did the most this leg: Best arm (parts thrown), Chief
+fixer, Goose wrangler, Tidiest room (spares binned) and Loudest (shouts), up to four of them.
+
+**Endless.** Finishing leg 8 opens Endless (**Fly on: Endless** on the results screen, or the
+last choice under Journey in the captain's Settings; a captain whose own phone has finished the
+journey before can pick it with any crew). There is no finish line: it comes in waves of 8
+faults (2 more per extra crewmate). Each wave is faster and brings back something from the
+journey (asteroids, geese, moving doors, a station), and clearing one sweeps every room clean
+and mends 10% of the hull. It ends when the hull gives out; the score is how many faults the
+crew fixed. All of its numbers are in `ENDLESS` in `server/levels.js`.
+
+**Ship's log.** The title screen's **Stats** button shows what this phone's owner has done:
+legs flown, faults fixed, parts thrown, geese shown the airlock, the most stars earned on each
+leg, ships lost and the best Endless flight. It is kept on the phone (`src/log.js`).
+
 **Going back.** The setup screens have a round back button in the top-left corner: it steps
 back through Join, Start-or-join and the title, and from the dock it leaves the crew (after
 asking). Android's back button and the Escape key do the same, and close an open panel first.

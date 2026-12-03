@@ -15,6 +15,9 @@
 //   swap     optional: every `every` ms (first after `first`) the doors change which room they lead to
 //   geese    optional: a loose goose turns up every `every` ms (first after `first`), at most `max`
 //            at once for a crew of 2; one left aboard for `time` ms pecks the hull for `peck`
+//   teach    optional: the leg opens with this many gentle rounds. In each, half the crew gets
+//            one slow fault each (TEACH_TIME) and nothing else happens until they're fixed, then
+//            the other half. So everyone throws a part and fixes a fault before the leg gets going.
 const LEVELS = [
   {
     name: 'Leaving port',
@@ -26,6 +29,7 @@ const LEVELS = [
     won: 'The port is behind you and almost nothing fell off.',
     fig: { icon: 'wrench', says: 'A part. Someone else needs it.' },
     goal: 8, kinds: [0, 1, 2, 3], time: 20000, gap: 6000,
+    teach: 2,
   },
   {
     name: 'Asteroid belt',
@@ -125,9 +129,55 @@ const STATIONS = {
   pump: { takes: 18, gives: 3, room: 'Lab' },
 };
 
+const TEACH_TIME = 45000;               // how long the crew gets for each fault in a `teach` round (ms)
+
+// Endless: what the captain can fly once the journey is done. No finish line: it comes in waves,
+// each one faster than the last and bringing back something from the journey, until the hull
+// gives out. The score is how many faults the crew fixed.
+const ENDLESS = {
+  name: 'Deep space',
+  story: [
+    'The delivery is done and the ship is, against all advice, still yours.',
+    'There is always more cargo. Fly until the hull gives out, and see how far you get.',
+  ],
+  tip: 'No finish line. Each wave is faster and brings back something from the journey. Clearing a wave sweeps the rooms and mends a little hull.',
+  fig: { icon: 'rocket', says: 'The ship. Nearly paid off.' },
+  wave: 8,                 // faults to fix to clear a wave, for a crew of 2
+  perExtra: 2,             // ...and this many more for each extra crewmate
+  mend: 10,                // hull given back when a wave is cleared
+  time: { from: 20000, least: 11000, step: 700 }, // time to fix a fault: wave 1, the least it gets, and how much less each wave
+  gap: { from: 6000, least: 2800, step: 300 },    // time between faults, likewise
+  pool: [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16], // faults it draws from (5 each wave)
+  // What each wave adds, in order from wave 2 (wave 1 is plain); after the last it starts over.
+  twists: [['burst'], ['geese'], ['charger'], ['swap'], ['burst', 'geese'], ['welder', 'burst'], ['swap', 'geese'], ['pump', 'burst']],
+  burst: { kind: 2, first: 8000, every: 22000 },
+  geese: { first: 5000, every: 13000, time: 20000, max: 2, peck: 5 },
+  swap: { first: 10000, every: 18000, warn: 3000 },
+  // What the phones say when a wave starts with each of these.
+  news: { burst: 'Asteroids ahead', geese: 'Geese are loose', swap: 'The doors will move', charger: 'Batteries need the Charger', welder: 'Patches need the Welder', pump: 'Coolant needs the Pump' },
+};
+
+// The leg that is wave `w` of Endless (0 = the first), in the same shape as an entry of LEVELS.
+function endlessLevel(w) {
+  const E = ENDLESS, twists = w === 0 ? [] : E.twists[(w - 1) % E.twists.length];
+  const station = twists.find((t) => STATIONS[t]) || null;
+  const kinds = [0, 1, 2, 3, 4].map((i) => E.pool[(w * 3 + i) % E.pool.length]);
+  if (station) kinds.push(STATIONS[station].gives, STATIONS[station].gives); // so the station gets used
+  return {
+    endless: true, wave: w, name: E.name, story: E.story, tip: E.tip, won: '', fig: E.fig,
+    goal: 0, kinds, station,
+    time: Math.max(E.time.least, E.time.from - E.time.step * w),
+    gap: Math.max(E.gap.least, E.gap.from - E.gap.step * w),
+    burst: twists.includes('burst') ? E.burst : null,
+    geese: twists.includes('geese') ? E.geese : null,
+    swap: twists.includes('swap') ? E.swap : null,
+    news: twists.map((t) => E.news[t]).join(' · ') || 'Faster now',
+  };
+}
+
 const GOAL_PER_EXTRA = 3;               // extra faults to fix for each crewmate beyond two
 const STARS = { three: 85, two: 50 };   // hull left for 3 and 2 stars (finishing at all earns 1)
 
 const GOOSE = 19;                       // the goose's position in src/config/parts.js
 
-module.exports = { LEVELS, STATIONS, GOAL_PER_EXTRA, STARS, GOOSE };
+module.exports = { LEVELS, STATIONS, GOAL_PER_EXTRA, STARS, GOOSE, TEACH_TIME, ENDLESS, endlessLevel };

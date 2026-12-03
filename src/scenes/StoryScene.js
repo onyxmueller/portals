@@ -19,7 +19,7 @@ export class StoryScene extends Phaser.Scene {
     const lv = state.game.level;
     this.paper = this.add.graphics();
     this.manual = text(this, 0, 0, "SHIP'S MANUAL", { size: 11, mono: true, color: COLORS.dim, spacing: 1 }).setOrigin(0, 0.5);
-    this.leg = text(this, 0, 0, `LEG ${lv.n + 1} OF ${lv.of}`, { size: 11, mono: true, color: COLORS.dim, spacing: 1 }).setOrigin(1, 0.5);
+    this.leg = text(this, 0, 0, lv.endless ? 'ENDLESS' : `LEG ${lv.n + 1} OF ${lv.of}`, { size: 11, mono: true, color: COLORS.dim, spacing: 1 }).setOrigin(1, 0.5);
     this.name = text(this, 0, 0, lv.name.toUpperCase(), { size: 38, weight: '900', align: 'left' }).setOrigin(0, 0).setLineSpacing(-4);
     this.story = text(this, 0, 0, lv.story.join('\n\n'), { size: 14, mono: true, align: 'left' }).setOrigin(0, 0).setLineSpacing(6);
     this.newLabel = text(this, 0, 0, 'NEW THIS LEG', { size: 11, mono: true, weight: '700', color: COLORS.warnCss, spacing: 1 }).setOrigin(0, 0);
