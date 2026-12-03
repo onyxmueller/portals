@@ -1,5 +1,6 @@
 // Going back a screen. Every screen that has somewhere to go back to shows the same round
-// button in its bottom-left corner (on the planet, clear of the doors along the other edges).
+// button in its top-left corner, where both iPhones and Android phones put it. (In the dock,
+// the doors keep out of that corner: see backCorner.)
 // Android's back button and the Escape key do the same thing, and close an open panel first.
 import { view } from '../view.js';
 import { COLORS } from '../config/settings.js';
@@ -7,7 +8,7 @@ import { NATIVE } from '../native.js';
 import { text, button } from './widgets.js';
 import { sfx, initAudio } from '../audio/sfx.js';
 
-const R = 21;      // the button's radius
+const R = 22;      // the button's radius (44 points across, the smallest a button should be)
 const stack = [];  // what "back" means right now; the newest (last) one wins
 
 // Say what going back does while this screen (or panel) is up. Returns a function that takes
@@ -49,12 +50,31 @@ export function backButton(scene, fn) {
   c.on('pointerdown', () => paint(true));
   c.on('pointerout', () => paint(false));
   c.on('pointerup', () => { paint(false); initAudio(); sfx.tap(); fn(); });
-  c.place = () => c.setPosition(view.safeLeft + 14 + R, view.H - view.safeBottom - 4 - R);
-  c.wide = R * 2 + 10; // how much room to leave beside it
+  c.place = () => c.setPosition(view.safeLeft + 14 + R, view.safeTop + 12 + R);
   onBack(scene, fn);
   paint(false);
   return c.place();
 }
+
+// The round X in a panel's top-right corner. Tapping outside the panel closes it too, but a
+// way out you can see is what phones lead people to expect. (px, py: the panel's top-right corner.)
+export function closeButton(scene, panel, px, py, close) {
+  const r = 15, g = scene.add.graphics();
+  const c = scene.add.container(px - r - 8, py + r + 8, [g]).setSize(44, 44).setInteractive();
+  const paint = (down) => {
+    g.clear().fillStyle(down ? COLORS.buttonDown : COLORS.button, 1).fillCircle(0, 0, r);
+    g.lineStyle(2.5, COLORS.cream, 1).lineBetween(-5, -5, 5, 5).lineBetween(-5, 5, 5, -5);
+  };
+  c.on('pointerdown', () => paint(true));
+  c.on('pointerout', () => paint(false));
+  c.on('pointerup', () => { initAudio(); sfx.tap(); close(); });
+  paint(false);
+  panel.add(c);
+  return c;
+}
+
+// The corner of the screen the button takes up: how far right and how far down it reaches.
+export const backCorner = () => ({ right: view.safeLeft + 14 + R * 2, bottom: view.safeTop + 12 + R * 2 });
 
 // A small "are you sure?" panel with two buttons. Back, or a tap outside, means no.
 export function confirm(scene, title, line, yes, no, onYes) {

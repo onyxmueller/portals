@@ -47,7 +47,7 @@ export class LobbyScene extends Phaser.Scene {
       const alone = others().length === 0;
       confirm(this, 'Leave the crew?', alone ? 'Nobody else is aboard, so this crew and its code will be gone.' : 'Your room is given up. You can join again with the code.', 'Leave', 'Stay', () => leaveCrew());
     });
-    this.deck.statusShift = this.back.wide;
+    this.deck.keepCorner = true; // no doors under the back button
 
     net.on('room', this.onRoom, this);
     net.on('game', this.layout, this); // the captain may pick a different leg

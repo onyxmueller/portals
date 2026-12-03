@@ -55,9 +55,11 @@ captain presses **Go!** Then:
   warning. It also brings back the Charger and the asteroids.
 - Spare parts pile up. Leave one on the **airlock** to throw it away.
 
-**Going back.** The setup screens have a round back button in the bottom-left corner: it steps
+**Going back.** The setup screens have a round back button in the top-left corner: it steps
 back through Join, Start-or-join and the title, and from the dock it leaves the crew (after
 asking). Android's back button and the Escape key do the same, and close an open panel first.
+Panels (Settings, Invite, Stats) close with their X, or a tap outside them. Leaving a crew or
+ending a game always asks first.
 
 Before launch the ship is docked and you can practise throwing. To fling: drag a part and let go.
 Hit an edge fast enough and it travels; too slow and it bounces back. However hard you throw, a

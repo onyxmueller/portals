@@ -28,7 +28,7 @@ export class StoryScene extends Phaser.Scene {
     this.fig = lv.fig ? icon(this, 0, 0, lv.fig.icon, 56, COLORS.cream) : null;
     this.figText = text(this, 0, 0, lv.fig ? `FIG. ${lv.n + 1}\n${lv.fig.says}` : '', { size: 11, mono: true, color: COLORS.dim, align: 'left' }).setOrigin(0, 0.5).setLineSpacing(4);
     this.go = button(this, 'GO!', () => send({ t: 'go' }), { w: 170, h: 50, kind: 'primary' });
-    this.dock = button(this, 'Back to dock', () => send({ t: 'end' }), { w: 150, h: 42, kind: 'outline' });
+    this.dock = button(this, 'Back to dock', () => send({ t: 'end' }), { w: 150, h: 44, kind: 'outline' });
     this.waiting = text(this, 0, 0, '', { size: 13, mono: true, color: COLORS.dim });
     this.input.once('pointerdown', initAudio);
 

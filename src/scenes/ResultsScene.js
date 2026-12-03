@@ -9,6 +9,7 @@ import { text, icon, button, disc } from '../ui/widgets.js';
 import { sfx, music } from '../audio/sfx.js';
 import { buzz } from '../native.js';
 import { followPhase, followResize } from './route.js';
+import { confirm } from '../ui/back.js';
 
 export class ResultsScene extends Phaser.Scene {
   constructor() { super('Results'); }
@@ -37,7 +38,7 @@ export class ResultsScene extends Phaser.Scene {
       () => send({ t: won ? 'launch' : 'go' }), { w: 240, h: 50, kind: 'primary' });
     this.dock = button(this, 'Back to dock', () => send({ t: 'end' }), { w: 150, h: 44 });
     this.waiting = text(this, 0, 0, '', { size: 15, weight: '700', color: won ? COLORS.onPlanet : COLORS.dim });
-    this.leave = button(this, 'Leave crew', () => leaveCrew(), { w: 130, h: 40 });
+    this.leave = button(this, 'Leave crew', () => confirm(this, 'Leave the crew?', 'Your room is given up. You can join again with the code.', 'Leave', 'Stay', () => leaveCrew()), { w: 130, h: 44 });
 
     // Coral is only for the hull, so it's the losing flash; a win gets green.
     const flash = this.add.rectangle(0, 0, view.W, view.H, won ? COLORS.good : COLORS.bad, 0.4).setOrigin(0).setDepth(15);

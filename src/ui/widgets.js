@@ -34,7 +34,8 @@ export function button(scene, label, onClick, { w, h = 44, depth = 10, kind = 'p
   const t = text(scene, 0, 0, label, primary ? { size: 19, weight: '900', spacing: 1 } : { size: 15, weight: '700' });
   const bw = w || Math.ceil(t.width + 36);
   const g = scene.add.graphics();
-  const c = scene.add.container(0, 0, [g, t]).setDepth(depth).setSize(bw, h).setInteractive();
+  // However small it's drawn, a button can be hit across at least 44 points (a fingertip).
+  const c = scene.add.container(0, 0, [g, t]).setDepth(depth).setSize(Math.max(bw, 44), Math.max(h, 44)).setInteractive();
   c.bw = bw; c.bh = h;
   let on = false;
   const paint = (down) => {

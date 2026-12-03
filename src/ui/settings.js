@@ -7,7 +7,7 @@ import { net, state, send, isCaptain, leaveCrew } from '../net.js';
 import { text, button } from './widgets.js';
 import { hasAim, setAim } from '../throw/edges.js';
 import { sound, setSound } from '../audio/sfx.js';
-import { onBack } from './back.js';
+import { onBack, closeButton, confirm } from './back.js';
 
 const HELP = {
   neighbors: 'Phones in a row or circle. Your left edge leads to the room on your left, your right edge to the room on your right.',
@@ -22,7 +22,7 @@ export function openSettings(scene) {
   const blocker = scene.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0).setDepth(19).setInteractive();
   const panel = scene.add.container(W / 2, 0).setDepth(20);
   let cx = 0, y = 0, tallest = 0; // the column being filled, and how far down it we are
-  const column = (side) => { tallest = Math.max(tallest, y); cx = side * (cw / 2 + 15); y = 26; };
+  const column = (side) => { tallest = Math.max(tallest, y); cx = side * (cw / 2 + 15); y = 40; }; // (starts below the close button)
   const heading = (s) => { panel.add(text(scene, cx, y, s, { size: 12, color: COLORS.faint })); y += 26; };
   const place = (b, dx) => { panel.add(b); b.setPosition(cx + dx, y); return b; };
   // A row with a label and - / + buttons.
@@ -31,7 +31,7 @@ export function openSettings(scene) {
     panel.add(t);
     place(button(scene, '−', onMinus, { w: 44, h: 32 }), cw / 2 - 44 - 8 - 22);
     place(button(scene, '+', onPlus, { w: 44, h: 32 }), cw / 2 - 22);
-    y += 40;
+    y += 44;
     return t;
   };
 
@@ -53,7 +53,7 @@ export function openSettings(scene) {
     panel.add(text(scene, cx, y - 6, 'This phone is using where you pointed instead.', { size: 12, color: COLORS.warnCss }));
     y += 24;
     place(button(scene, 'Forget where I pointed', () => { setAim(null); scene.deck.refresh(); close(); }, { w: cw, h: 34 }), 0);
-    y += 40;
+    y += 46;
   }
   // Docked: the captain picks which leg of the journey to fly next.
   if (docked && isCaptain() && state.game.level) {
@@ -90,10 +90,10 @@ export function openSettings(scene) {
   if (aboard) {
   // Docked: practice parts. Flying: the captain can end the game.
   if (docked) place(button(scene, '+ Practice part', () => scene.deck.spawnRandom(), { w: half, h: 40 }), -half / 2 - 4);
-  else place(button(scene, 'End game', () => { send({ t: 'end' }); close(); }, { w: half, h: 40 }).setVisible(isCaptain()), -half / 2 - 4);
+  else place(button(scene, 'End game', () => { close(); confirm(scene, 'End the game?', 'The whole crew goes back to the dock.', 'End it', 'Keep flying', () => send({ t: 'end' })); }, { w: half, h: 40 }).setVisible(isCaptain()), -half / 2 - 4);
   place(button(scene, 'Clear my parts', () => scene.deck.clear(), { w: half, h: 40 }), half / 2 + 4);
   y += 46;
-  place(button(scene, 'Leave crew', () => leaveCrew(), { w: cw, h: 40 }), 0);
+  place(button(scene, 'Leave crew', () => { close(); confirm(scene, 'Leave the crew?', 'Your room is given up. You can join again with the code.', 'Leave', 'Stay', () => leaveCrew()); }, { w: cw, h: 40 }), 0);
   y += 34;
   } else y -= 12;
   column(0);
@@ -102,6 +102,7 @@ export function openSettings(scene) {
   // Background last, so we know how tall the panel turned out. It swallows taps so they don't close the panel.
   const bg = scene.add.rectangle(0, tall / 2, pw, tall, COLORS.panel, 0.97).setStrokeStyle(1, COLORS.line).setInteractive();
   panel.addAt(bg, 0);
+  closeButton(scene, panel, pw / 2, 0, () => close());
   panel.y = Math.max(view.safeTop + 6, (H - tall) / 2);
 
   const sync = () => {

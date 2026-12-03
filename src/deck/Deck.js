@@ -11,6 +11,7 @@ import { STATIONS } from '../config/stations.js';
 import { net, state, send, connected, mySelf, others } from '../net.js';
 import { portals, portalAt, portalFrom, stripPos, stripPoint, edgeOf } from '../throw/edges.js';
 import { text, icon, hex, disc } from '../ui/widgets.js';
+import { backCorner } from '../ui/back.js';
 import { roomIcon } from '../ui/icons.js';
 import { sfx, initAudio } from '../audio/sfx.js';
 import { buzz } from '../native.js';
@@ -365,8 +366,10 @@ export class Deck {
 
       // The door itself: kept clear of the corners and the planet, and pushed in past the notch.
       const m = stripPoint(door), edge = edgeOf(door), top = edge === 'T', inset = Deck.inset(edge);
-      const cx = top ? clamp(m.x, view.safeLeft + DOOR + 8, W - view.safeRight - DOOR - 8) : m.x - m.nx * inset;
-      const cy = top ? inset : clamp(m.y, DOOR + Deck.inset('T') + 12, rise - DOOR - 26);
+      // (On a screen with a back button, they also keep out of its corner, the top left.)
+      const corner = this.keepCorner ? backCorner() : null, left = !top && m.nx < 0;
+      const cx = top ? clamp(m.x, (corner ? corner.right : view.safeLeft) + DOOR + 8, W - view.safeRight - DOOR - 8) : m.x - m.nx * inset;
+      const cy = top ? inset : clamp(m.y, DOOR + (corner && left ? corner.bottom : Deck.inset('T')) + 12, rise - DOOR - 26);
       if (inset > 0) top ? g.fillRect(cx - DOOR, 0, DOOR * 2, inset) : g.fillRect(m.nx < 0 ? 0 : W - inset, cy - DOOR, inset, DOOR * 2);
       g.fillCircle(cx, cy, DOOR);
       const ix = top ? cx : cx - m.nx * DOOR * 0.48, iy = top ? cy + DOOR * 0.48 : cy; // where the picture sits
@@ -383,7 +386,7 @@ export class Deck {
       this.doorSpots.push({ cx, cy });
     }
 
-    this.status.setPosition(view.safeLeft + 16 + (this.statusShift || 0), Deck.rowY()); // on the planet, at the left
+    this.status.setPosition(view.safeLeft + 16, Deck.rowY()); // on the planet, at the left
     this.refreshStatus();
 
     for (const it of this.items) if (it.state === 'in') { it.x = clamp(it.x, R, W - R); it.y = clamp(it.y, R, H - R); }

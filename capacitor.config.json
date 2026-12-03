@@ -2,7 +2,7 @@
   "appId": "net.onyxmueller.portals",
   "appName": "Portals",
   "webDir": "dist",
-  "backgroundColor": "#14161c",
+  "backgroundColor": "#123c42",
   "ios": {
     "contentInset": "never"
   }
