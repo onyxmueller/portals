@@ -393,7 +393,9 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  // A part touching a fault it matches fixes it. A part left on the airlock is thrown away.
+  // A part touching a fault it matches fixes it. A part left on the airlock is thrown away,
+  // but only once someone in this room has picked it up: a part a crewmate threw in slides
+  // straight over the airlock, so nobody can bin your parts for you.
   checkSockets() {
     const air = this.airlockPos(), mine = this.myStation(), pad = this.stationPos();
     for (const it of [...this.deck.items]) {
@@ -418,7 +420,7 @@ export class GameScene extends Phaser.Scene {
         sfx.fix(); buzz('MEDIUM');
         break;
       }
-      if (!used && slow && Math.hypot(it.x - air.x, it.y - air.y) < AR) {
+      if (!used && slow && it.touched && Math.hypot(it.x - air.x, it.y - air.y) < AR) {
         used = true; sfx.airlock();
         if (it.kind === GOOSE) { // out it goes (it has a little helmet)
           send({ t: 'out', id: it.id });

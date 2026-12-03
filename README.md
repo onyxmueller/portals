@@ -53,7 +53,8 @@ captain presses **Go!** Then:
   until it's full.
 - Leg 8, the wormhole: every so often the **doors move** to lead to different rooms, after a
   warning. It also brings back the Charger and the asteroids.
-- Spare parts pile up. Leave one on the **airlock** to throw it away.
+- Spare parts pile up. Leave one on the **airlock** to throw it away. The airlock only takes
+  what you have picked up yourself: a part a crewmate throws in slides over it.
 
 **Going back.** The setup screens have a round back button in the top-left corner: it steps
 back through Join, Start-or-join and the title, and from the dock it leaves the crew (after

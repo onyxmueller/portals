@@ -292,7 +292,7 @@ export class Deck {
       if (Math.hypot(pointer.worldX - it.x, pointer.worldY - it.y) <= R * 1.35) hit = it;
     }
     if (!hit) { if (this.onTap) this.onTap(pointer.worldX, pointer.worldY, pointer); return; }
-    hit.held = true; hit.vx = hit.vy = 0;
+    hit.held = true; hit.touched = true; hit.vx = hit.vy = 0; // touched: someone in this room has handled it
     this.items.splice(this.items.indexOf(hit), 1); this.items.push(hit);
     this.scene.children.bringToTop(hit.view);
     this.drags.set(pointer.id, { it: hit, ox: hit.x - pointer.worldX, oy: hit.y - pointer.worldY,
