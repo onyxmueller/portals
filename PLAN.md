@@ -5,7 +5,7 @@ phone is a room on a spaceship that's falling apart, and the crew fixes it by fl
 one phone to another. We build it in phases, and you can play at the end of every one. Each phase
 ends with a playtest, so we can stop or change direction at any boundary.
 
-"Portals" is a working title. It gets a new name before it goes on an app store (see Phase 7).
+"Portals" is a working title. It gets a new name before it goes on an app store (see Phase 8).
 
 ## Story
 
@@ -86,7 +86,7 @@ No new features. Play with as many people as we can gather (3 or 4 is ideal).
 
 - Is shouting for parts and flinging them fun?
 - Which edge mapping feels right, Neighbors or Portals?
-- Does a hard throw feel like it vanishes for a moment? (The server is far away; see Phase 7.)
+- Does a hard throw feel like it vanishes for a moment? (The server is far away; see Phase 8.)
 - Tune fault timing and throw feel from what we learn.
 
 **Done when:** we know the loop is fun. If it isn't, the rest of this plan changes.
@@ -118,7 +118,7 @@ Left for later, on purpose:
 - **Scanning a QR code from inside the app.** Today the QR code is scanned with the phone's own
   camera and opens the web game. App-to-app joining uses the typed code.
 - **Invite links that open the app** when it's installed. That needs the app-store setup from
-  Phase 7; until then links always open the web game.
+  Phase 8; until then links always open the web game.
 
 ### Phase 3: Where is my crewmate (done)
 
@@ -226,7 +226,43 @@ real phone, and tuning after.
 
 **Done when:** someone who has never seen the game can join and be useful within a minute.
 
-### Phase 7: Release prep
+### Phase 7: Paying for itself (tried out and shelved; ads proven to work)
+
+The game launches free, paid for by ads. Apple has no ad network of its own for showing ads
+inside apps (Apple's ads only promote apps in the App Store), so both apps use Google AdMob.
+
+We tried this out early to learn whether the game would need rebuilding natively. It doesn't.
+The trial code is not in the game: it is kept in a git stash named "Ad spike" (`git stash list`),
+to pick up, or redo from these notes, when this phase starts.
+
+What the trial settled:
+
+- **No need to rebuild the game natively.** A test ad from AdMob shows in our app as it is (seen
+  in the iOS simulator), through a Capacitor plugin. The same goes for in-app purchases later.
+- **Where ads go:** a full-screen ad on the results screen, after a leg ends. Never during play,
+  never before the second leg has ended, at most every second leg. No banners: the screen's
+  edges are doors. How often is one list of numbers (`ADS` in `src/config/settings.js`).
+- **The crew waits for a phone in an ad.** That phone tells the server it's busy, and a leg
+  can't start until it's back (or 75 seconds pass).
+- **The website has no ads**, so a friend who joins from an invite link just plays.
+- **Family settings by default:** ads marked suitable for children, G-rated, no tracking prompt.
+
+Still to do:
+
+- An AdMob account, with the two apps registered and one full-screen ad unit each. Until then
+  the apps use Google's public demo ids, which must stay on for test builds.
+- Decide who the game is for in the stores' eyes. "All ages" means children's-ads rules (less
+  money per ad, and no Kids category on the App Store with these ads). Ask the lawyer.
+- The consent message for Europe (set up in the AdMob account) and a privacy policy that covers ads.
+- `app-ads.txt` on the game's website, and the rest of Google's SKAdNetwork list in the iOS app.
+- Try the ad break with a real crew: is after every second leg too much?
+- Other ways to earn, to weigh up later: a one-off "no ads" purchase (maybe one that covers the
+  whole crew when the captain has it), an optional ad for a second chance when the ship is
+  lost, and extra legs or looks to buy.
+
+**Done when:** a store build shows a real ad between legs, and we know what a play session earns.
+
+### Phase 8: Release prep
 
 - A final name. "Portals" is too close to a well-known game series to ship under.
 - App icons, store pages and a privacy policy.
